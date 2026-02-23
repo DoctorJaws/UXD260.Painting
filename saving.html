@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiosk Completion Screen — Kristoffer Zetterstrand: The Art of Minecraft</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --grass:   #5A8C3C;
+  --grass-d: #3d6128;
+  --dirt:    #8B6914;
+  --gold:    #D4BC7A;
+  --cream:   #F5F0E8;
+  --dark:    #0e0c08;
+  --mid:     #1c1a12;
+  --pixel:   'Press Start 2P', monospace;
+  --serif:   'Source Serif 4', Georgia, serif;
+  --display: 'Playfair Display', Georgia, serif;
+}
+
+body {
+  background: #080705;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  overflow-x: hidden;
+}
+
+/* Animated pixel-grid background */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(90,140,60,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(90,140,60,0.025) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+  animation: gridDrift 30s linear infinite;
+}
+@keyframes gridDrift {
+  from { background-position: 0 0; }
+  to   { background-position: 24px 24px; }
+}
+
+.scene-label {
+  font-family: var(--serif);
+  font-size: 12px;
+  font-style: italic;
+  color: rgba(255,255,255,0.25);
+  letter-spacing: 0.14em;
+  margin-bottom: 28px;
+  text-align: center;
+}
+
+/* ── Kiosk shell ── */
+.kiosk {
+  width: 860px;
+  max-width: 100%;
+  background: var(--mid);
+  border: 3px solid var(--dirt);
+  box-shadow:
+    0 0 0 6px #080705,
+    0 0 0 9px #2a2010,
+    0 0 80px rgba(90,140,60,0.12),
+    0 60px 120px rgba(0,0,0,0.9);
+  overflow: hidden;
+  animation: screenIn 0.7s cubic-bezier(0.16,1,0.3,1) both;
+}
+@keyframes screenIn {
+  from { opacity: 0; transform: scale(0.97) translateY(10px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Top bar */
+.topbar {
+  background: var(--dark);
+  border-bottom: 3px solid var(--dirt);
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.block-icon {
+  width: 20px; height: 20px;
+  background: var(--grass);
+  border: 2px solid var(--grass-d);
+  box-shadow: inset -4px -4px 0 rgba(0,0,0,0.4), inset 4px 4px 0 rgba(255,255,255,0.15);
+  flex-shrink: 0;
+  animation: blockSpin 4s ease-in-out infinite;
+}
+@keyframes blockSpin {
+  0%,100%{box-shadow:inset -4px -4px 0 rgba(0,0,0,0.4),inset 4px 4px 0 rgba(255,255,255,0.15)}
+  50%{box-shadow:inset 4px -4px 0 rgba(0,0,0,0.3),inset -4px 4px 0 rgba(255,255,255,0.1)}
+}
+.topbar-title {
+  font-family: var(--pixel);
+  font-size: 6px;
+  color: var(--cream);
+  letter-spacing: 0.04em;
+  line-height: 1.7;
+}
+.topbar-title span { color: var(--grass); }
+.topbar-step {
+  font-family: var(--pixel);
+  font-size: 5px;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 0.08em;
+}
+.topbar-step em { color: var(--gold); font-style: normal; }
+
+/* ── Body layout ── */
+.kiosk-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  min-height: 460px;
+}
+
+/* ── Left: painting reveal ── */
+.left-panel {
+  padding: 36px 32px;
+  border-right: 2px solid #1e1c14;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+/* Confetti-like particles */
+.particle {
+  position: absolute;
+  width: 6px; height: 6px;
+  image-rendering: pixelated;
+  animation: float linear infinite;
+  opacity: 0;
+}
+@keyframes float {
+  0%   { opacity: 0; transform: translateY(0) rotate(0deg); }
+  10%  { opacity: 0.8; }
+  90%  { opacity: 0.4; }
+  100% { opacity: 0; transform: translateY(-200px) rotate(360deg); }
+}
+
+.success-label {
+  font-family: var(--pixel);
+  font-size: 5px;
+  color: var(--grass);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  animation: fadeUp 0.6s ease both;
+  animation-delay: 0.4s;
+}
+.success-label::before, .success-label::after {
+  content: ' ✦ ';
+  color: var(--gold);
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* The painting frame */
+.painting-showcase {
+  position: relative;
+  margin-bottom: 24px;
+  animation: paintingPop 0.8s cubic-bezier(0.34,1.56,0.64,1) both;
+  animation-delay: 0.2s;
+}
+@keyframes paintingPop {
+  from { opacity: 0; transform: scale(0.5) rotate(-3deg); }
+  to   { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+.frame-outer {
+  border: 6px solid #5C3D1E;
+  box-shadow:
+    0 0 0 2px #3a2510,
+    8px 12px 0 rgba(0,0,0,0.6),
+    0 0 40px rgba(212,188,122,0.2);
+  position: relative;
+}
+.frame-outer::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(255,255,255,0.08);
+  pointer-events: none;
+  z-index: 1;
+}
+.painting-canvas {
+  display: block;
+  image-rendering: pixelated;
+  width: 256px;
+  height: 265px;
+}
+
+/* Gold star in top-right of frame */
+.frame-star {
+  position: absolute;
+  top: -14px; right: -14px;
+  width: 28px; height: 28px;
+  background: var(--gold);
+  border: 2px solid #a08040;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--pixel);
+  font-size: 8px;
+  color: #3a2000;
+  z-index: 2;
+  animation: starPulse 2s ease-in-out infinite;
+  animation-delay: 1s;
+}
+@keyframes starPulse {
+  0%,100%{transform:scale(1)} 50%{transform:scale(1.1)}
+}
+
+/* Painting title + artist */
+.painting-title {
+  font-family: var(--display);
+  font-size: 22px;
+  font-style: italic;
+  color: var(--cream);
+  text-align: center;
+  margin-bottom: 4px;
+  animation: fadeUp 0.6s ease both;
+  animation-delay: 0.7s;
+}
+.painting-artist {
+  font-family: var(--serif);
+  font-size: 11px;
+  color: rgba(255,255,255,0.35);
+  text-align: center;
+  letter-spacing: 0.12em;
+  font-style: italic;
+  animation: fadeUp 0.6s ease both;
+  animation-delay: 0.85s;
+}
+
+/* Community badge */
+.community-badge {
+  margin-top: 16px;
+  background: rgba(90,140,60,0.12);
+  border: 1px solid rgba(90,140,60,0.3);
+  padding: 8px 16px;
+  font-family: var(--pixel);
+  font-size: 5px;
+  color: var(--grass);
+  letter-spacing: 0.12em;
+  text-align: center;
+  animation: fadeUp 0.6s ease both;
+  animation-delay: 1s;
+}
+.community-badge span {
+  color: rgba(255,255,255,0.4);
+  margin-left: 6px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 8px;
+  letter-spacing: 0.05em;
+}
+
+/* ── Right: QR + actions ── */
+.right-panel {
+  padding: 36px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.qr-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  animation: fadeUp 0.6s ease both;
+  animation-delay: 0.5s;
+}
+
+.qr-heading {
+  font-family: var(--pixel);
+  font-size: 6px;
+  color: var(--cream);
+  letter-spacing: 0.1em;
+  text-align: center;
+}
+.qr-sub {
+  font-family: var(--serif);
+  font-size: 10px;
+  font-style: italic;
+  color: rgba(255,255,255,0.35);
+  text-align: center;
+  letter-spacing: 0.05em;
+  line-height: 1.5;
+  max-width: 220px;
+}
+
+/* QR code */
+.qr-frame {
+  background: var(--cream);
+  padding: 16px;
+  border: 3px solid #3a3020;
+  box-shadow: 4px 6px 0 rgba(0,0,0,0.5);
+  position: relative;
+  overflow: hidden;
+}
+.qr-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgba(90,140,60,0.3);
+  animation: qrGlow 2.5s ease-in-out infinite;
+  animation-delay: 1.5s;
+}
+@keyframes qrGlow {
+  0%,100%{box-shadow:none} 50%{box-shadow:0 0 20px rgba(90,140,60,0.4)}
+}
+.qr-grid {
+  display: grid;
+  grid-template-columns: repeat(17, 1fr);
+  width: 136px; height: 136px;
+  image-rendering: pixelated;
+}
+.qr-grid .q { background: var(--cream); }
+.qr-grid .b { background: #0e0c08; }
+
+/* Corner brackets on QR */
+.qr-corner {
+  position: absolute;
+  width: 14px; height: 14px;
+  border-color: var(--grass);
+  border-style: solid;
+}
+.qr-corner.tl { top: 4px; left: 4px; border-width: 2px 0 0 2px; }
+.qr-corner.tr { top: 4px; right: 4px; border-width: 2px 2px 0 0; }
+.qr-corner.bl { bottom: 4px; left: 4px; border-width: 0 0 2px 2px; }
+.qr-corner.br { bottom: 4px; right: 4px; border-width: 0 2px 2px 0; }
+
+.qr-url {
+  font-family: var(--pixel);
+  font-size: 5px;
+  color: rgba(255,255,255,0.2);
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+/* Divider */
+.panel-divider {
+  width: 100%;
+  height: 1px;
+  background: #1e1c14;
+}
+
+/* Action buttons */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  animation: fadeUp 0.6s ease both;
+  animation-delay: 0.9s;
+}
+.btn-primary {
+  background: var(--grass);
+  border: 2px solid var(--grass-d);
+  color: #fff;
+  font-family: var(--pixel);
+  font-size: 6px;
+  padding: 13px 20px;
+  text-align: center;
+  cursor: pointer;
+  letter-spacing: 0.06em;
+  box-shadow: 0 4px 0 #2a4a1c, 0 0 20px rgba(90,140,60,0.3);
+  transition: all 0.1s;
+  width: 100%;
+}
+.btn-primary:hover {
+  background: #6aac48;
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #2a4a1c;
+}
+.btn-secondary {
+  background: transparent;
+  border: 2px solid #3a3020;
+  color: rgba(255,255,255,0.45);
+  font-family: var(--pixel);
+  font-size: 5px;
+  padding: 10px 20px;
+  text-align: center;
+  cursor: pointer;
+  letter-spacing: 0.06em;
+  transition: all 0.15s;
+  width: 100%;
+}
+.btn-secondary:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* Instruction text */
+.instruction {
+  font-family: var(--serif);
+  font-size: 9px;
+  font-style: italic;
+  color: rgba(255,255,255,0.22);
+  text-align: center;
+  letter-spacing: 0.05em;
+  line-height: 1.5;
+}
+
+/* ── Bottom bar ── */
+.bottombar {
+  background: var(--dark);
+  border-top: 3px solid var(--dirt);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.progress-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.dot {
+  width: 8px; height: 8px;
+  background: #2a2620;
+  border: 1px solid #3a3526;
+}
+.dot.done { background: var(--grass); border-color: var(--grass-d); }
+.dot.last-done { background: var(--gold); border-color: #a08040; animation: dotPulse 1.5s ease-in-out infinite; }
+@keyframes dotPulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.7;transform:scale(0.9)} }
+
+.aic-wordmark {
+  font-family: var(--display);
+  font-size: 13px;
+  font-style: italic;
+  color: rgba(255,255,255,0.2);
+  letter-spacing: 0.15em;
+}
+.start-over {
+  font-family: var(--pixel);
+  font-size: 5px;
+  color: rgba(255,255,255,0.25);
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  border: 1px solid #2a2618;
+  padding: 7px 12px;
+}
+.start-over:hover { color: rgba(255,255,255,0.5); border-color: #3a3628; }
+</style>
+</head>
+<body>
+
+<div class="scene-label">Visual Mockup — In-Person Experience: Kiosk Publishing & QR Code Screen</div>
+
+<div class="kiosk">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="block-icon"></div>
+      <div class="topbar-title">
+        KRISTOFFER ZETTERSTRAND<br>
+        <span>THE ART OF MINECRAFT</span>
+      </div>
+    </div>
+    <div class="topbar-step">STEP <em>04</em> OF 04 &nbsp;·&nbsp; YOUR PAINTING IS LIVE</div>
+  </div>
+
+  <!-- Body -->
+  <div class="kiosk-body">
+
+    <!-- Left: painting showcase -->
+    <div class="left-panel" id="leftPanel">
+      <div class="success-label">Published to the Gallery</div>
+
+      <div class="painting-showcase">
+        <div class="frame-outer">
+          <img class="painting-canvas" id="mainPainting" src="" alt="Your painting">
+          <div class="frame-star">★</div>
+        </div>
+      </div>
+
+      <div class="painting-title">Meadow at Dusk</div>
+      <div class="painting-artist">by visitor_starling · today, 2:47 pm</div>
+
+      <div class="community-badge">
+        ADDED TO COMMUNITY FORUM
+        <span id="paintingCount">237 paintings shared this week</span>
+      </div>
+    </div>
+
+    <!-- Right: QR + actions -->
+    <div class="right-panel">
+
+      <div class="qr-section">
+        <div class="qr-heading">YOUR PAINTING · IN YOUR GAME</div>
+        <div class="qr-sub">Scan to download your personal Minecraft resource pack — works in Java &amp; Bedrock editions.</div>
+        <div class="qr-frame">
+          <div class="qr-grid" id="qrGrid"></div>
+          <div class="qr-corner tl"></div>
+          <div class="qr-corner tr"></div>
+          <div class="qr-corner bl"></div>
+          <div class="qr-corner br"></div>
+        </div>
+        <div class="qr-url">aic.art/mc/meadow-at-dusk-7f3a</div>
+      </div>
+
+      <div class="panel-divider"></div>
+
+      <div class="actions">
+        <button class="btn-primary" onclick="downloadImage()">DOWNLOAD IMAGE HERE</button>
+        <button class="btn-secondary">EMAIL QR CODE TO MYSELF</button>
+        <button class="btn-secondary">VIEW MY PAINTING IN GALLERY</button>
+      </div>
+
+      <div class="instruction">Your QR code will also appear in the AIC app<br>under "My Paintings" at any time.</div>
+
+    </div>
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="bottombar">
+    <div class="aic-wordmark">Art Institute of Chicago</div>
+    <div class="progress-dots">
+      <div class="dot done"></div>
+      <div class="dot done"></div>
+      <div class="dot done"></div>
+      <div class="dot last-done"></div>
+    </div>
+    <div class="start-over">START A NEW PAINTING ↩</div>
+  </div>
+
+</div>
+
+<script>
+// ── Draw the main hero painting ──
+const palette = {
+  K:'#0e0b06', G:'#5A8C3C', g:'#3d6128', D:'#8B6914', d:'#a07838',
+  S:'#5B8FD4', s:'#7aaae8', E:'#e8f0f8', Y:'#D4BC7A', N:'#4a7c5c',
+  T:'#A0743B', F:'#d0602a', L:'#e0d090', W:'#ffffff',
+};
+
+const painting32x32 = [
+  'S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S',
+  'S','S','S','S','E','E','E','E','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S',
+  'S','S','S','E','E','E','E','E','E','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','Y','Y','Y','S','S','S','S','S',
+  'S','S','S','S','E','E','E','E','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','Y','L','Y','S','S','S','S','S',
+  'S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S',
+  'S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S',
+  'S','S','S','S','S','g','g','g','S','S','S','S','S','S','S','S','S','S','g','g','g','g','S','S','S','S','S','S','S','S','S','S',
+  'S','S','S','S','g','g','g','g','g','S','S','S','S','S','S','S','g','g','g','g','g','g','g','S','S','S','S','S','S','S','S','S',
+  'S','S','S','g','g','G','G','G','g','g','S','S','S','S','S','g','G','G','G','G','G','G','g','g','S','S','S','S','S','S','S','S',
+  'S','S','g','G','G','G','G','G','G','G','g','S','S','S','g','G','G','G','G','G','G','G','G','G','g','S','S','S','S','S','S','S',
+  'G','G','G','G','G','G','G','G','G','G','G','G','G','G','G','G','G','G','G','G','G','G','G','G','G','G','G','G','G','G','G','G',
+  'G','G','G','g','G','G','G','G','G','G','G','G','G','G','G','G','G','G','G','G','g','G','G','G','G','G','G','G','G','g','G','G',
+  'D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D',
+  'D','d','D','D','D','D','D','D','D','d','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D',
+  'D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D',
+  // Flowers in grass
+  'D','D','D','D','F','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D',
+  'D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D',
+  'D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D',
+  'D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D',
+  'D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D','D',
+];
+
+function drawPainting(canvasId, pal, pixels, cols, rows) {
+  const c = document.getElementById(canvasId);
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const pw = c.width / cols, ph = c.height / rows;
+  pixels.forEach((color, i) => {
+    ctx.fillStyle = pal[color] || '#000';
+    ctx.fillRect((i % cols) * pw, Math.floor(i / cols) * ph, pw, ph);
+  });
+}
+// drawPainting is skipped - image is loaded from localStorage instead
+
+// ── QR code pattern (17×17) ──
+const qr17 = [
+  1,1,1,1,1,1,1,0,1,0,0,0,1,1,1,1,1,
+  1,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,1,
+  1,0,1,1,1,0,1,0,1,0,1,0,1,1,1,0,1,
+  1,0,1,1,1,0,1,0,0,0,0,1,1,0,1,0,1,
+  1,0,1,1,1,0,1,0,1,0,1,0,1,1,1,0,1,
+  1,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,1,
+  1,1,1,1,1,1,1,0,1,0,1,0,1,1,1,1,1,
+  0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,
+  1,0,1,1,0,1,1,1,0,0,1,0,1,0,1,1,0,
+  0,1,0,0,1,0,0,0,1,0,0,1,0,1,0,0,1,
+  1,1,0,1,0,1,1,0,0,1,0,0,1,1,0,1,0,
+  0,0,1,0,0,0,0,1,1,0,1,0,0,0,1,0,1,
+  1,0,0,1,1,0,1,0,0,0,0,1,0,1,0,0,0,
+  0,1,0,0,0,1,0,0,1,0,1,0,1,0,1,1,0,
+  1,1,1,1,1,1,1,1,0,1,0,1,1,0,1,0,1,
+  1,0,0,0,0,0,1,0,1,0,0,0,0,1,0,1,0,
+  1,0,1,1,1,0,1,1,0,1,0,1,1,0,1,0,1,
+];
+
+const qrGrid = document.getElementById('qrGrid');
+qr17.forEach(b => {
+  const cell = document.createElement('div');
+  cell.className = 'q' + (b ? ' b' : '');
+  qrGrid.appendChild(cell);
+});
+
+// ── Floating pixel particles ──
+const colors = ['#5A8C3C','#D4BC7A','#5B8FD4','#8B6914','#A0743B'];
+const panel = document.getElementById('leftPanel');
+for (let i = 0; i < 20; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.cssText = `
+    left: ${10 + Math.random() * 80}%;
+    bottom: ${5 + Math.random() * 30}%;
+    background: ${colors[Math.floor(Math.random() * colors.length)]};
+    animation-duration: ${3 + Math.random() * 4}s;
+    animation-delay: ${Math.random() * 3}s;
+    opacity: 0;
+    width: ${4 + Math.random() * 6}px;
+    height: ${4 + Math.random() * 6}px;
+  `;
+  panel.appendChild(p);
+}
+
+// Retrieve and display the saved image from localStorage
+window.addEventListener('load', function() {
+  console.log('Page loaded, checking localStorage...');
+  const savedImage = localStorage.getItem('savedImage');
+  console.log('Retrieved image data length:', savedImage ? savedImage.length : 'no data');
+  if (savedImage) {
+    console.log('Setting image src');
+    document.getElementById('mainPainting').src = savedImage;
+    console.log('Image src set');
+  } else {
+    console.log('No image data found in localStorage');
+  }
+});
+
+function downloadImage() {
+  const imageData = localStorage.getItem('savedImage');
+  if (imageData) {
+    const link = document.createElement('a');
+    link.href = imageData;
+    link.download = 'minecraft_painting_' + new Date().toISOString().slice(0, 10) + '.png';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    console.log('Image downloaded');
+  } else {
+    alert('No image found. Please create a painting first.');
+  }
+}
+
+// Generate random painting count
+function generateRandomCount() {
+  const randomNum = Math.floor(Math.random() * (899 - 149 + 1)) + 149;
+  document.getElementById('paintingCount').textContent = randomNum + ' paintings shared this week';
+}
+
+generateRandomCount();
+</script>
+</body>
+</html>
